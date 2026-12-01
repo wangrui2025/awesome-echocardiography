@@ -11,3 +11,7 @@ The [current CI operating contract](../plans/CI_DEPLOY_DEDUP_PLAN_20260921.md#cu
 The site uses Tailwind 4 via the Astro Vite integration for shared layout utilities. The existing tokens.css remains the only semantic design owner; no Tailwind Preflight is used, to preserve the existing research and KaTeX layout. All built routes and both desktop/mobile browser engines continue to be checked by the existing acceptance suite. This Dev view explains the direction and is updated when that contract materially changes.
 
 Feature goals and current/better design: [Feature Design](../design/features/README.md). This is part of Design, not a separate governance owner.
+
+## Recurring engineering and performance review
+
+Every **30 calendar days**, review current reliability, duplicated work, loading and interaction performance, media transfer, and build/maintenance costs; every **90 days**, deepen the review with representative user journeys and comparable measurements. Investigate confirmed regressions promptly. Implement only evidence-backed improvements; preserve content accuracy, accessibility, privacy, existing tests and release gates. Record measured results (or a justified no-change outcome) and next review date separately from delivered changes. Do not force code changes, new dependencies, hosted builds or deployments merely to satisfy the cadence.
