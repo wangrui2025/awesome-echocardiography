@@ -28,7 +28,7 @@ KaTeX 的数学字体、基线、脚标、公式内嵌几何保持由 KaTeX 管�
 ## 验收标准
 
 1. `npm run build` 保留 Astro type-check/build，先运行日期和缺陷坏例，再检查全部源样式与所有生成 HTML 的真实 CSS 依赖。
-2. `npm run test:browser` 对所有实际生成 HTML 使用 Chromium/WebKit，桌面 1440×900 和手机 440×956 CSS px。检查实际字体、字级、行高、横向溢出、已存在的核验日期、语言切换和数学公式数量。
+2. `npm run test:browser` 对所有实际生成 HTML 使用 [三个主验收组合](../dev/README.md#website-acceptance-map)。检查实际字体、字级、行高、横向溢出、已存在的核验日期、语言切换和数学公式数量。
 3. 在实际 body、正文 section 和 main 上改变字体、字号、行高、间距根单位、站点宽度，等待浏览器布局后检查属性变化，并完整恢复；公共页头的正常不能代替正文证据。
 4. 检查包含遗漏共享样式和普通 `calc(18px)` / 正负混合硬编码间距的坏例；原始日期、机器时间戳、文件标识保持不变。只渲染年或年月的材料不得补造日期。
 5. 保留 CPU Reference Metrics 独立 CI 和冻结审计；任何科学变化均不属于本次排版工作。Vercel same-repository Preview secret 条件及主分支生产发布来源保持。

@@ -16,7 +16,7 @@ The **one current CI and deployment operating contract** remains [CI / Vercel de
 | --- | --- |
 | Agent reading | src/lib/agent-reader.ts and the generated public catalog; scripts/check-agent-reader.mjs and e2e reader checks validate source links and use. |
 | Design | [Sitewide design](../workstreams/SITEWIDE-DESIGN-20261120.md), src/styles/tokens.css, actual rendered consumers and existing design tests. |
-| Responsive | Existing desktop and mobile Chromium/WebKit checks; use 440×956 DPR3/touch when emulating phone. |
+| Responsive | MacBook Chrome at 1440×900, landscape tablet WebKit at 1376×1032 DPR 2, and portrait phone WebKit at 440×956 DPR 3. Tablet and phone use mobile and touch emulation. Report the engine and viewport used. Run extra profiles only for a specific regression or separate acceptance contract. |
 | Expression | Curation source, original papers and reference metrics; retain evidence date and code-status caveats. |
 | Engineering | npm ci and npm run build; no new framework. |
 | CI | [LATEST](LATEST.md), [DESIGN](DESIGN.md), existing site build/browser and separate scientific reference jobs; exact deployment readback. |
