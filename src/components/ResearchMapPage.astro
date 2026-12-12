@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import SiteNav from './SiteNav.astro';
 import SeoHead from './SeoHead.astro';
-import { papers } from '../papers';
+import { papers, publicPaperCategories } from '../papers';
 import { mainResearchNodes, crossCuttingNodes, type ResearchMapNode } from '../researchMap';
 
 interface Props {
@@ -49,10 +49,11 @@ const copy = isZh ? {
 const countPapers = (node: ResearchMapNode) =>
   papers.filter((paper) => node.categories.includes(paper.category));
 
+const papersPath = isZh ? '/papers/' : '/en/papers/';
+const papersLabel = isZh ? '论文索引 ↗' : 'Papers index ↗';
 const categoryHref = (node: ResearchMapNode) => {
-  const first = node.categories[0];
-  if (!first) return isZh ? '/papers/' : '/en/papers/';
-  return `${isZh ? '/papers/' : '/en/papers/'}#${first}`;
+  const first = node.categories.find((category) => publicPaperCategories.includes(category));
+  return first ? `${papersPath}#${first}` : papersPath;
 };
 ---
 
@@ -120,7 +121,7 @@ const categoryHref = (node: ResearchMapNode) => {
                       ))}
                     </div>
                   )}
-                  <a class="map-catalog-link" href={categoryHref(node)}>{copy.openPapers}</a>
+                  <a class="map-catalog-link" href={categoryHref(node)}>{relevant.length ? copy.openPapers : papersLabel}</a>
                 </div>
               </article>
             );
@@ -161,7 +162,7 @@ const categoryHref = (node: ResearchMapNode) => {
                     </a>
                   ))}
                 </div>
-                <a class="map-catalog-link" href={categoryHref(node)}>{copy.openPapers}</a>
+                <a class="map-catalog-link" href={categoryHref(node)}>{relevant.length ? copy.openPapers : papersLabel}</a>
               </article>
             );
           })}
@@ -170,9 +171,7 @@ const categoryHref = (node: ResearchMapNode) => {
 
       <footer>
         <p>{copy.footer}</p>
-        <a href={isZh ? '/papers/' : '/en/papers/'}>
-          {isZh ? '论文索引 ↗' : 'Papers index ↗'}
-        </a>
+        <a href={papersPath}>{papersLabel}</a>
       </footer>
     </main>
   </body>
