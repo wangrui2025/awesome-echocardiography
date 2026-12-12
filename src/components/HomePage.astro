@@ -19,10 +19,10 @@ const copy = isZh ? {
   eyebrow: 'v0.1 · 暂时保持小而精',
   lead: '超声心动图人工智能研究资源的精选入口。',
   repo: 'GitHub 仓库 ↗',
-  count: '3 篇论文 · 2 个数据集',
+  count: `${featuredPapers.length} 篇精选论文 · 2 个数据集`,
   research: '研究',
   papers: '论文',
-  papersNote: '第一版有意只收录 3 篇超声心动图视频分割论文。',
+  papersNote: '首页精选超声心动图视频分割论文，完整列表见论文目录。',
   papersCta: '查看论文索引 →',
   codePolicy: '代码状态按仓库中实际公开的可运行内容核验；只有空壳或 Coming Soon 不算“代码已公开”。',
   codePolicyLink: '查看核验标准 ↗',
@@ -52,10 +52,10 @@ const copy = isZh ? {
   eyebrow: 'v0.1 · deliberately small',
   lead: 'A curated starting point for artificial intelligence in echocardiography.',
   repo: 'GitHub repository ↗',
-  count: '3 papers · 2 datasets',
+  count: `${featuredPapers.length} featured papers · 2 datasets`,
   research: 'Research',
   papers: 'Papers',
-  papersNote: 'For the first release, the list is intentionally limited to three echocardiography video-segmentation papers.',
+  papersNote: 'This selection covers echocardiography video segmentation. See the papers page for the full list.',
   papersCta: 'Open Papers index →',
   codePolicy: 'Code status is verified from the runnable public repository contents. Placeholder or “coming soon” repositories do not count as released code.',
   codePolicyLink: 'Review the policy ↗',
@@ -94,7 +94,7 @@ const copy = isZh ? {
 
       <header class="hero">
         <div class="eyebrow">{copy.eyebrow}</div>
-        <h1>Awesome Echocardiography</h1>
+        <h1 id="page-title" tabindex="-1">Awesome Echocardiography</h1>
         <p class="lead">{copy.lead}</p>
         <div class="hero-links">
           <a class="primary" href="https://github.com/wangrui2025/awesome-echocardiography">{copy.repo}</a>

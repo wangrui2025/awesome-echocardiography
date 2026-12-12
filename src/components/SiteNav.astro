@@ -13,6 +13,7 @@ const mapHref = isZh ? '/map/' : '/en/map/';
 const metricsHref = isZh ? '/metrics/' : '/en/metrics/';
 ---
 
+<a class="skip-to-content" href="#page-title">{isZh ? '跳到正文' : 'Skip to content'}</a>
 <nav class="topbar flex items-center gap-echo-nav" aria-label={isZh ? '站点导航' : 'Site navigation'}>
   <div class="topbar-primary flex items-center gap-echo-nav">
     <a class:list={['nav-link', { active: current === 'home' }]} aria-current={current === 'home' ? 'page' : undefined} href={homeHref}>
