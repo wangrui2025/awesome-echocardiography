@@ -17,12 +17,6 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    # This exact browser image is already exercised by the shared Base Model CI.
-    # Avoid spending the acceptance budget repeatedly installing OS packages.
-    container:
-      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
-    env:
-      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,10 +30,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Type-check and build
-        run: npm run build
+      - name: Build and prepare the locked Chromium headless shell in parallel
+        shell: bash
+        run: |
+          ./node_modules/.bin/playwright install --only-shell chromium &
+          browser_pid=$!
+          build_status=0
+          npm run build || build_status=$?
+          wait "$browser_pid" || exit $?
+          exit "$build_status"
 
-      - name: Every HTML route, desktop/mobile, actual style consumers
+      - name: Check every HTML route and style consumer in desktop Chromium
         run: npm run test:browser
 
       - name: Candidate browser evidence
