@@ -27,3 +27,9 @@ The **one current CI and deployment operating contract** remains [CI / Vercel de
 This is a local acceptance route, not an assertion that every test has passed.
 
 Feature-level goals and protected semantics: [Feature Design](../design/features/README.md). This file retains its existing ownership and history.
+
+## Owner-facing visual review
+
+When asking the owner to judge appearance, show the images directly or provide one HTML file with all review images embedded. For a comparison, put before and after side by side under the same content, viewport, theme and interaction state. Label both views, the device or simulated viewport, and the theme, and identify the baseline and candidate.
+
+Open the delivered entry point and confirm that the images are visible to the intended recipient within the existing access permissions. Use Markdown links as an evidence index. A link-only index does not complete visual review. Record functional checks and release acceptance separately.
