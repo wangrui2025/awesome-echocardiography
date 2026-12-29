@@ -1,5 +1,7 @@
 ---
 import type { PaperRecord } from '../papers';
+import { codeStatusLabels } from '../codeStatusLabels';
+import InteractionIcon from './InteractionIcon.astro';
 
 interface Props {
   paper: PaperRecord;
@@ -11,34 +13,33 @@ const { paper, locale, showContext = false } = Astro.props;
 const isZh = locale === 'zh';
 
 const labels = isZh ? {
-  paper: '论文 ↗',
-  repository: '官方仓库 ↗',
-  project: '项目 ↗',
-  available: '代码已公开',
-  partial: '部分代码',
-  announced: '代码预告',
-  none: '暂无公开代码',
-  unofficial: '非官方实现',
+  paper: '论文',
+  repository: '官方仓库',
+  implementation: '实现代码',
+  unofficialRepo: '非官方仓库',
+  project: '项目主页',
   verified: '状态核验',
   datasets: '数据集',
 } : {
-  paper: 'Paper ↗',
-  repository: 'Official repo ↗',
-  project: 'Project ↗',
-  available: 'Code available',
-  partial: 'Partial code',
-  announced: 'Code announced',
-  none: 'No public code',
-  unofficial: 'Unofficial implementation',
-  verified: 'Verified',
+  paper: 'Paper',
+  repository: 'Official repo',
+  implementation: 'Implementation',
+  unofficialRepo: 'Unofficial repo',
+  project: 'Project page',
+  verified: 'Status checked',
   datasets: 'Datasets',
 };
 
-const statusLabel = labels[paper.codeStatus];
+const statusIcons = { available: 'check', partial: 'partial', announced: 'clock', none: 'minus', unofficial: 'fork' } as const;
+const released = paper.codeStatus === 'available';
+const repositoryLabel = released ? labels.implementation
+  : paper.codeStatus === 'unofficial' ? labels.unofficialRepo : labels.repository;
 const summary = isZh ? paper.summaryZh : paper.summaryEn;
+const searchText = [paper.title, paper.authors, paper.venue, paper.year, paper.id, ...(paper.datasets ?? [])].join(' ');
 ---
 
-<article class="paper-card">
+<article class="paper-card" data-code-status={showContext ? paper.codeStatus : undefined}
+  data-paper-search={showContext ? searchText : undefined}>
   <div class="venue">{paper.venue}</div>
   <h3>{paper.title}</h3>
   <p class="authors">{paper.authors}</p>
@@ -56,20 +57,24 @@ const summary = isZh ? paper.summaryZh : paper.summaryEn;
   )}
 
   <div class="links">
-    <a href={paper.paperUrl}>{labels.paper}</a>
-    {paper.repositoryUrl && <a href={paper.repositoryUrl}>{labels.repository}</a>}
-    {paper.projectUrl && <a href={paper.projectUrl}>{labels.project}</a>}
+    <a class="catalog-action" href={paper.paperUrl}>{labels.paper}<InteractionIcon name="external" /></a>
+    {paper.repositoryUrl && (
+      <a class:list={['catalog-action', { 'implementation-link': released }]} href={paper.repositoryUrl}>
+        {released && <InteractionIcon name="code" />}
+        {repositoryLabel}
+        {!released && <InteractionIcon name="external" />}
+      </a>
+    )}
+    {paper.projectUrl && <a class="catalog-action" href={paper.projectUrl}>{labels.project}<InteractionIcon name="external" /></a>}
   </div>
   <div class="code-status-row">
     <span class:list={['code-status', `code-status--${paper.codeStatus}`]}>
-      {statusLabel}
+      <InteractionIcon name={statusIcons[paper.codeStatus]} />
+      {codeStatusLabels[locale][paper.codeStatus]}
     </span>
-    <span
-      class="code-status-note"
-      title={isZh ? paper.codeNoteZh : paper.codeNoteEn}
-    >
+    <span class="code-verified">{labels.verified} <time datetime={paper.codeVerifiedAt}>{paper.codeVerifiedAt}</time></span>
+    <p class="code-status-note">
       {isZh ? paper.codeNoteZh : paper.codeNoteEn}
-    </span>
-    <span class="code-verified">{labels.verified}: {paper.codeVerifiedAt}</span>
+    </p>
   </div>
 </article>

@@ -3,6 +3,8 @@ import '../styles/global.css';
 import SiteNav from './SiteNav.astro';
 import SeoHead from './SeoHead.astro';
 import PaperCard from './PaperCard.astro';
+import InteractionIcon from './InteractionIcon.astro';
+import { codeStatusLabels } from '../codeStatusLabels';
 import { papers, publicPaperCategories, type PaperCategory } from '../papers';
 
 interface Props {
@@ -17,8 +19,14 @@ const copy = isZh ? {
   title: '论文',
   eyebrow: '精选论文索引',
   intro: '按研究任务整理超声心动图 AI 论文。这里不是穷尽式文献表，而是经过人工筛选并核验公开代码状态的研究入口。',
-  paperCount: '公开论文',
-  categoryCount: '研究类别',
+  search: '搜索论文',
+  searchHint: '标题、作者、会议或数据集',
+  task: '研究任务',
+  allTasks: '所有任务',
+  code: '代码状态',
+  allStatuses: '所有状态',
+  reset: '清除筛选',
+  empty: '没有符合条件的论文。请尝试其他关键词或清除筛选。',
   policy: '收录与代码核验标准',
   policyNote: '论文是否值得收录，与是否公开代码是两个独立判断。代码状态以仓库当前真实内容为准。',
   categoryVideoSegmentation: '视频分割',
@@ -36,8 +44,14 @@ const copy = isZh ? {
   title: 'Papers',
   eyebrow: 'Curated paper index',
   intro: 'Echocardiography AI papers organized by research task. This is not an exhaustive bibliography: papers are manually curated and public code status is independently verified.',
-  paperCount: 'Public papers',
-  categoryCount: 'Research categories',
+  search: 'Search papers',
+  searchHint: 'Title, author, venue or dataset',
+  task: 'Research task',
+  allTasks: 'All tasks',
+  code: 'Code status',
+  allStatuses: 'All statuses',
+  reset: 'Clear filters',
+  empty: 'No matching papers. Try another search term or clear the filters.',
   policy: 'Curation & code policy',
   policyNote: 'Editorial inclusion and public-code availability are separate decisions. Code status follows the repository contents that are actually public.',
   categoryVideoSegmentation: 'Video Segmentation',
@@ -62,6 +76,9 @@ const categoryLabels: Record<PaperCategory, string> = {
   'domain-generalization': copy.categoryDomainGeneralization,
   'vision-language': copy.categoryVisionLanguage,
 };
+
+const statuses = Object.entries(codeStatusLabels[locale])
+  .filter(([status]) => papers.some((paper) => paper.codeStatus === status));
 ---
 
 <html lang={copy.lang}>
@@ -84,22 +101,39 @@ const categoryLabels: Record<PaperCategory, string> = {
         <p class="subpage-intro">{copy.intro}</p>
       </header>
 
-      <section class="compact-section">
-        <div class="paper-summary-grid">
-          <div class="paper-summary-card">
-            <span>{copy.paperCount}</span>
-            <strong>{papers.length}</strong>
+      <div class="paper-index-tools">
+        <form id="paper-filters" class="paper-filters" role="search" aria-label={copy.search} hidden>
+          <div class="filter-field">
+            <label for="paper-search">{copy.search}</label>
+            <div class="paper-search-field">
+              <InteractionIcon name="search" />
+              <input type="search" id="paper-search" placeholder={copy.searchHint} />
+            </div>
           </div>
-          <div class="paper-summary-card">
-            <span>{copy.categoryCount}</span>
-            <strong>{publicPaperCategories.length}</strong>
+          <div class="filter-field">
+            <label for="paper-task">{copy.task}</label>
+            <select id="paper-task">
+              <option value="">{copy.allTasks}</option>
+              {publicPaperCategories.map((category) => <option value={category}>{categoryLabels[category]}</option>)}
+            </select>
           </div>
-          <a
-            class="paper-summary-card paper-summary-link"
-            href="https://github.com/wangrui2025/awesome-echocardiography/blob/main/CONTRIBUTING.md"
-          >
-            <span>{copy.policy}</span>
-            <strong>↗</strong>
+          <div class="filter-field">
+            <label for="paper-code">{copy.code}</label>
+            <select id="paper-code">
+              <option value="">{copy.allStatuses}</option>
+              {statuses.map(([status, label]) => <option value={status}>{label}</option>)}
+            </select>
+          </div>
+          <button type="reset" class="catalog-action" disabled>{copy.reset}</button>
+        </form>
+
+        <div class="paper-index-meta">
+          <p role="status">
+            {isZh ? '显示' : 'Showing'} <span id="paper-result-count">{papers.length}</span>
+            {isZh ? ` / ${papers.length} 篇论文` : ` of ${papers.length} papers`}
+          </p>
+          <a class="catalog-action" href="https://github.com/wangrui2025/awesome-echocardiography/blob/main/CONTRIBUTING.md">
+            {copy.policy}<InteractionIcon name="external" />
           </a>
         </div>
 
@@ -109,13 +143,14 @@ const categoryLabels: Record<PaperCategory, string> = {
             {isZh ? '查看候选核验表 ↗' : 'Open candidate audit ↗'}
           </a>
         </div>
-      </section>
+        <p id="paper-empty" class="paper-empty" hidden>{copy.empty}</p>
+      </div>
 
       {publicPaperCategories.map((category) => {
         const categoryPapers = papers.filter((paper) => paper.category === category);
 
         return (
-          <section class="papers-category" id={category}>
+          <section class="papers-category" id={category} data-paper-category={category}>
             <div class="section-head">
               <div>
                 <p class="kicker">{isZh ? '研究任务' : 'Research task'}</p>
@@ -140,5 +175,64 @@ const categoryLabels: Record<PaperCategory, string> = {
         </a>
       </footer>
     </main>
+    <script>
+      const form = document.querySelector<HTMLFormElement>('#paper-filters');
+      const search = document.querySelector<HTMLInputElement>('#paper-search');
+      const task = document.querySelector<HTMLSelectElement>('#paper-task');
+      const code = document.querySelector<HTMLSelectElement>('#paper-code');
+      const reset = form?.querySelector<HTMLButtonElement>('button[type="reset"]');
+      const count = document.querySelector('#paper-result-count');
+      const empty = document.querySelector<HTMLElement>('#paper-empty');
+
+      if (form && search && task && code && reset && count && empty) {
+        const normalize = (text: string) => text.normalize('NFKD').toLowerCase()
+          .replace(/\p{M}/gu, '').match(/[\p{L}\p{N}]+/gu)?.join(' ') ?? '';
+
+        const groups = [...document.querySelectorAll<HTMLElement>('[data-paper-category]')].map((section) => {
+          const label = section.querySelector('h2')?.textContent ?? '';
+          return {
+            section,
+            papers: [...section.querySelectorAll<HTMLElement>('[data-paper-search]')].map((card) => ({
+              card,
+              text: normalize(`${card.dataset.paperSearch} ${label}`),
+            })),
+          };
+        });
+
+        const update = () => {
+          const query = normalize(search.value);
+          const terms = query ? query.split(' ') : [];
+          let total = 0;
+
+          for (const { section, papers } of groups) {
+            const matchesTask = !task.value || task.value === section.dataset.paperCategory;
+            let visible = 0;
+            for (const { card, text } of papers) {
+              card.hidden = !(matchesTask && (!code.value || code.value === card.dataset.codeStatus)
+                && terms.every((term) => text.includes(term)));
+              if (!card.hidden) visible++;
+            }
+            section.hidden = visible === 0;
+            total += visible;
+          }
+
+          if (count.textContent !== String(total)) count.textContent = String(total);
+          empty.hidden = total > 0;
+          reset.disabled = !(search.value || task.value || code.value);
+        };
+
+        form.addEventListener('submit', (event) => event.preventDefault());
+        search.addEventListener('input', update);
+        task.addEventListener('change', update);
+        code.addEventListener('change', update);
+        form.addEventListener('reset', () => {
+          search.focus();
+          requestAnimationFrame(update);
+        });
+        window.addEventListener('pageshow', update);
+        update();
+        form.hidden = false;
+      }
+    </script>
   </body>
 </html>

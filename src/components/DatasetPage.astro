@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import SiteNav from './SiteNav.astro';
 import SeoHead from './SeoHead.astro';
+import InteractionIcon from './InteractionIcon.astro';
 import { datasetDetails, type DatasetSlug } from '../datasetDetails';
 
 interface Props {
@@ -25,11 +26,11 @@ const labels = isZh ? {
   cautions: '使用时要注意',
   together: '为什么常和另一个数据集一起用？',
   source: '原始来源',
-  official: '官方数据集页面 ↗',
-  paper: '原始论文 ↗',
-  benchmark: '官方评估协议 ↗',
-  code: '官方代码 ↗',
-  metrics: '查看指标与报告规范 →',
+  official: '官方数据集页面',
+  paper: '原始论文',
+  benchmark: '官方评估协议',
+  code: '官方代码',
+  metrics: '查看指标与报告规范',
 } : {
   back: 'Dataset',
   characteristics: 'What makes it useful?',
@@ -38,11 +39,11 @@ const labels = isZh ? {
   cautions: 'What to watch',
   together: 'Why pair it with the other dataset?',
   source: 'Primary sources',
-  official: 'Official dataset ↗',
-  paper: 'Original paper ↗',
-  benchmark: 'Official evaluation protocol ↗',
-  code: 'Official code ↗',
-  metrics: 'See metrics & reporting guide →',
+  official: 'Official dataset',
+  paper: 'Original paper',
+  benchmark: 'Official evaluation protocol',
+  code: 'Official code',
+  metrics: 'See metrics & reporting guide',
 };
 ---
 
@@ -54,7 +55,7 @@ const labels = isZh ? {
   </head>
   <body>
     <main>
-      <SiteNav locale={locale} switchHref={switchHref} />
+      <SiteNav locale={locale} switchHref={switchHref} current="datasets" />
 
       <header class="subpage-hero">
         <p class="eyebrow">{labels.back}</p>
@@ -113,16 +114,16 @@ const labels = isZh ? {
       <section class="callout-section">
         <p class="kicker">{labels.together}</p>
         <p class="callout">{copy.compare}</p>
-        <a class="text-cta" href={metricsHref}>{labels.metrics}</a>
+        <a class="catalog-action detail-link" href={metricsHref}>{labels.metrics}<InteractionIcon name="arrow" /></a>
       </section>
 
       <section class="source-section">
         <p class="kicker">{labels.source}</p>
         <div class="source-links">
-          <a href={dataset.official}>{labels.official}</a>
-          <a href={dataset.paper}>{labels.paper}</a>
-          {'benchmark' in dataset && <a href={dataset.benchmark}>{labels.benchmark}</a>}
-          {'code' in dataset && <a href={dataset.code}>{labels.code}</a>}
+          <a class="catalog-action" href={dataset.official}>{labels.official}<InteractionIcon name="external" /></a>
+          <a class="catalog-action" href={dataset.paper}>{labels.paper}<InteractionIcon name="external" /></a>
+          {'benchmark' in dataset && <a class="catalog-action" href={dataset.benchmark}>{labels.benchmark}<InteractionIcon name="external" /></a>}
+          {'code' in dataset && <a class="catalog-action" href={dataset.code}>{labels.code}<InteractionIcon name="external" /></a>}
         </div>
       </section>
 

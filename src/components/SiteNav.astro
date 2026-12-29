@@ -2,36 +2,33 @@
 interface Props {
   locale: 'zh' | 'en';
   switchHref: string;
-  current?: 'home' | 'papers' | 'map' | 'metrics';
+  current: 'home' | 'papers' | 'map' | 'datasets' | 'metrics';
 }
 
 const { locale, switchHref, current } = Astro.props;
 const isZh = locale === 'zh';
-const homeHref = isZh ? '/' : '/en/';
-const papersHref = isZh ? '/papers/' : '/en/papers/';
-const mapHref = isZh ? '/map/' : '/en/map/';
-const metricsHref = isZh ? '/metrics/' : '/en/metrics/';
+const prefix = isZh ? '' : '/en';
+const links = [
+  { id: 'home', href: `${prefix}/`, label: isZh ? '首页' : 'Home' },
+  { id: 'papers', href: `${prefix}/papers/`, label: isZh ? '论文' : 'Papers' },
+  { id: 'datasets', href: `${prefix}/#datasets`, label: isZh ? '数据集' : 'Datasets' },
+  { id: 'metrics', href: `${prefix}/metrics/`, label: isZh ? '指标' : 'Metrics' },
+  { id: 'map', href: `${prefix}/map/`, label: isZh ? '地图' : 'Map' },
+];
 ---
 
 <nav class="topbar" aria-label={isZh ? '站点导航' : 'Site navigation'}>
   <div class="topbar-primary">
-    <a class:list={['nav-link', { active: current === 'home' }]} href={homeHref}>
-      {isZh ? '首页' : 'Home'}
-    </a>
-    <a class:list={['nav-link', { active: current === 'papers' }]} href={papersHref}>
-      {isZh ? '论文' : 'Papers'}
-    </a>
-    <a class:list={['nav-link', { active: current === 'map' }]} href={mapHref}>
-      {isZh ? '地图' : 'Map'}
-    </a>
-    <a class:list={['nav-link', { active: current === 'metrics' }]} href={metricsHref}>
-      {isZh ? '指标' : 'Metrics'}
-    </a>
+    {links.map(({ id, href, label }) => (
+      <a class="nav-link" href={href} aria-current={current === id ? (id === 'datasets' ? 'location' : 'page') : undefined}>
+        {label}
+      </a>
+    ))}
   </div>
-  <span class="topbar-separator" aria-hidden="true"></span>
-  <div class="language-switcher">
-    <a class:list={['lang-link', { active: isZh }]} href={isZh ? Astro.url.pathname : switchHref}>中文</a>
-    <span aria-hidden="true">/</span>
-    <a class:list={['lang-link', { active: !isZh }]} href={!isZh ? Astro.url.pathname : switchHref}>EN</a>
+  <div class="language-switcher" role="group" aria-label={isZh ? '语言' : 'Language'}>
+    <a class="lang-link" lang="zh-CN" href={isZh ? Astro.url.pathname : switchHref}
+      aria-current={isZh ? 'true' : undefined}>中文</a>
+    <a class="lang-link" lang="en" aria-label="English" href={isZh ? switchHref : Astro.url.pathname}
+      aria-current={!isZh ? 'true' : undefined}>EN</a>
   </div>
 </nav>

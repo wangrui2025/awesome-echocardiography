@@ -3,6 +3,7 @@ import '../styles/global.css';
 import 'katex/dist/katex.min.css';
 import katex from 'katex';
 import SiteNav from './SiteNav.astro';
+import InteractionIcon from './InteractionIcon.astro';
 import SeoHead from './SeoHead.astro';
 import { metricGroupsZh, metricGroupsEn } from '../metricsContent';
 
@@ -143,7 +144,7 @@ const groupCounts = groups.map((group) => ({
               <span>{String(index + 1).padStart(2, '0')} · {group.kicker}</span>
               <strong>{group.title}</strong>
               <p>{group.intro}</p>
-              <small>{group.count} {isZh ? '个指标' : 'metrics'} →</small>
+              <small class="callout-action">{group.count} {isZh ? '个指标' : 'metrics'} <InteractionIcon name="arrow" /></small>
             </a>
           ))}
         </div>
@@ -165,12 +166,14 @@ const groupCounts = groups.map((group) => ({
             <span role="columnheader">{copy.unit}</span>
           </div>
           {metrics.map((metric) => (
-            <a class="metric-row metric-row-link" role="row" href={'#' + metric.id}>
-              <span role="cell">{metric.name}</span>
+            <div class="metric-row metric-row-link" role="row">
+              <span role="cell">
+                <a href={'#' + metric.id}>{metric.name}<InteractionIcon name="arrow" /></a>
+              </span>
               <span role="cell">{metric.short}</span>
               <span role="cell">{metric.direction}</span>
               <span role="cell">{metric.unit}</span>
-            </a>
+            </div>
           ))}
         </div>
       </section>
@@ -188,7 +191,7 @@ const groupCounts = groups.map((group) => ({
             </header>
 
             <nav class="metric-jump" aria-label={group.title}>
-              {group.metrics.map((metric) => <a href={'#' + metric.id}>{metric.name}</a>)}
+              {group.metrics.map((metric) => <a class="catalog-action" href={'#' + metric.id}>{metric.name}</a>)}
             </nav>
 
             <div class="metric-guide-list">
